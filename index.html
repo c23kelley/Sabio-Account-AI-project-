@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sabio | Strategic Pursuit Hub v3.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Design System: Obsidian & Gold Executive Palette -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap');
+        
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f8fafc; }
+        h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
+
+        .glass { background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .nav-active { background: linear-gradient(to right, rgba(250, 204, 21, 0.2), transparent); border-left: 4px solid #FACC15; color: #FACC15 !important; }
+        
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .ai-pulse { width: 3px; background: #FACC15; margin: 0 1px; animation: pulse 1.2s ease-in-out infinite; }
+        @keyframes pulse { 0%, 100% { height: 8px; } 50% { height: 20px; } }
+
+        .metric-card { border: 1px solid rgba(255, 255, 255, 0.05); padding: 24px; border-radius: 20px; background: rgba(255,255,255,0.02); transition: all 0.3s ease; }
+        .metric-card:hover { border-color: rgba(250, 204, 21, 0.3); background: rgba(250, 204, 21, 0.02); }
+
+        .ai-message { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255,255,255,0.05); padding: 24px; border-radius: 24px; font-size: 15px; line-height: 1.7; }
+
+        input[type="range"] { accent-color: #FACC15; }
+
+        .chart-container { position: relative; width: 100%; margin: auto; }
+
+        .ai-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid #FACC15;
+            border-radius: 50%;
+            width: 28px; height: 28px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex">
+
+    <!-- SIDEBAR -->
+    <nav class="w-80 bg-black border-r border-white/5 flex flex-col h-full z-30 shrink-0">
+        <div class="p-10 border-b border-white/5">
+            <div class="flex items-center space-x-3 mb-2">
+                <div class="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center font-black text-black text-2xl shadow-xl shadow-yellow-500/30 italic">S</div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tighter text-white uppercase">Sabio <span class="text-yellow-500">FY26</span></h1>
+                    <p class="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">Joint Strategy Portal</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-8">
+            <div class="px-8 mb-6">
+                <p class="text-[10px] font-black text-slate-600 uppercase tracking-widest mb-4">Strategic Narrative</p>
+                <div class="space-y-1">
+                    <button onclick="nav.to('windshield')" id="n-windshield" class="w-full text-left px-4 py-4 rounded-xl transition-all flex items-center nav-active text-xs font-bold uppercase tracking-widest">
+                        <span class="mr-4 opacity-70 text-lg">🔭</span> 1. The Windshield
+                    </button>
+                    <button onclick="nav.to('sales')" id="n-sales" class="w-full text-left px-4 py-4 rounded-xl transition-all flex items-center text-slate-400 text-xs font-bold uppercase tracking-widest hover:bg-white/5">
+                        <span class="mr-4 opacity-70 text-lg">🚀</span> 2. Sales Excellence
+                    </button>
+                    <button onclick="nav.to('data')" id="n-data" class="w-full text-left px-4 py-4 rounded-xl transition-all flex items-center text-slate-400 text-xs font-bold uppercase tracking-widest hover:bg-white/5">
+                        <span class="mr-4 opacity-70 text-lg">🧠</span> 3. Data Backbone
+                    </button>
+                    <button onclick="nav.to('finance')" id="n-finance" class="w-full text-left px-4 py-4 rounded-xl transition-all flex items-center text-slate-400 text-xs font-bold uppercase tracking-widest hover:bg-white/5">
+                        <span class="mr-4 opacity-70 text-lg">⚖️</span> 4. Finance & Risk
+                    </button>
+                    <button onclick="nav.to('expansion')" id="n-expansion" class="w-full text-left px-4 py-4 rounded-xl transition-all flex items-center text-slate-400 text-xs font-bold uppercase tracking-widest hover:bg-white/5">
+                        <span class="mr-4 opacity-70 text-lg">🌐</span> 5. Market Expansion
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-8 border-t border-white/5 bg-black/40">
+            <div class="flex items-center space-x-2 text-yellow-500 mb-2">
+                <span class="w-2 h-2 rounded-full bg-yellow-500 shadow-[0_0_10px_#FACC15]"></span>
+                <p class="text-[9px] font-black uppercase tracking-widest">Strike Team Synced</p>
+            </div>
+            <p class="text-[9px] text-slate-500 mb-4 font-medium uppercase tracking-tighter">Cody Kelley | Kelly Gallagher | Joe Benson</p>
+            <button onclick="nav.to('ai')" id="n-ai" class="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black py-4 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl hover:bg-yellow-400 transition-all">
+                ✨ Ask Strategy Terminal
+            </button>
+        </div>
+    </nav>
+
+    <!-- MAIN VIEWPORT -->
+    <main class="flex-1 h-full overflow-y-auto relative bg-[radial-gradient(circle_at_top_right,rgba(30,41,59,0.3),transparent)]">
+        
+        <header class="sticky top-0 z-20 px-12 py-10 border-b border-white/5 glass flex justify-between items-center">
+            <div>
+                <h2 id="view-title" class="text-4xl font-bold text-white tracking-tight">The Windshield</h2>
+                <p id="view-subtitle" class="text-lg text-slate-400 font-medium mt-1 uppercase tracking-widest italic">Bridging Q3 Results to FY26 Operational Goals</p>
+            </div>
+            <div class="flex items-center space-x-8">
+                <div class="text-right hidden lg:block border-r border-white/10 pr-8">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-1">Momentum Indicator</p>
+                    <p class="text-xl font-bold text-yellow-500 uppercase">UK Growth: +240%</p>
+                </div>
+                <div class="flex flex-col items-center">
+                    <div id="tts-wave" class="hidden flex items-end h-5 mb-2 space-x-1">
+                        <div class="ai-pulse"></div><div class="ai-pulse" style="animation-delay: 0.2s"></div><div class="ai-pulse" style="animation-delay: 0.4s"></div>
+                    </div>
+                    <button onclick="ai.generateExecSummary()" class="px-8 py-3.5 bg-yellow-500/10 border border-yellow-500/30 rounded-full text-[12px] font-black text-yellow-500 hover:bg-yellow-500/20 transition-all uppercase tracking-widest shadow-lg">
+                        🔊 Strategic Readback
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-12 max-w-[1600px] mx-auto space-y-16">
+
+            <!-- WINDSHIELD SECTION -->
+            <section id="s-windshield" class="fade-in block space-y-12">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                    <div class="glass p-10 rounded-[32px] border-l-8 border-yellow-500 shadow-2xl">
+                        <p class="text-sm font-black text-slate-500 uppercase tracking-widest mb-2">Efficiency Gap</p>
+                        <div class="text-5xl font-black text-white">60 Mtgs / Qtr</div>
+                        <p class="text-xs text-yellow-400 font-bold mt-4 italic uppercase">Target for 50% New Headcount</p>
+                    </div>
+                    <div class="glass p-10 rounded-[32px] border-l-8 border-red-500 shadow-2xl">
+                        <p class="text-sm font-black text-slate-500 uppercase tracking-widest mb-2">Finance Risk</p>
+                        <div class="text-5xl font-black text-white">Word IOs</div>
+                        <p class="text-xs text-red-400 font-bold mt-4 italic uppercase">Delayed Revenue Recognition</p>
+                    </div>
+                    <div class="glass p-10 rounded-[32px] border-l-8 border-blue-500 shadow-2xl">
+                        <p class="text-sm font-black text-slate-500 uppercase tracking-widest mb-2">Data Burden</p>
+                        <div class="text-5xl font-black text-white">2 Weeks / Mo</div>
+                        <p class="text-xs text-blue-400 font-bold mt-4 italic uppercase">Manual Aggregation Overhead</p>
+                    </div>
+                    <div class="glass p-10 rounded-[32px] border-l-8 border-green-500 shadow-2xl">
+                        <p class="text-sm font-black text-slate-500 uppercase tracking-widest mb-2">Market Edge</p>
+                        <div class="text-5xl font-black text-white">80M HHs</div>
+                        <p class="text-xs text-green-400 font-bold mt-4 italic uppercase">App Science Foundation</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-center">
+                    <div class="lg:col-span-2 glass p-12 rounded-[48px] shadow-2xl relative overflow-hidden">
+                        <h3 class="text-xl font-bold text-white mb-10 uppercase tracking-widest opacity-80 flex items-center">
+                            <span class="w-3 h-3 bg-yellow-500 rounded-full mr-4 animate-pulse"></span>
+                            Strategic Alignment Matrix: Pursuit Intensity
+                        </h3>
+                        <div class="chart-container h-[500px]">
+                            <canvas id="chart-alignment"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-10">
+                        <div class="glass p-10 rounded-[40px] bg-yellow-500/5 border-yellow-500/20 shadow-2xl">
+                            <h4 class="text-sm font-black text-yellow-500 uppercase mb-6 tracking-[0.3em]">The Reveal Hook:</h4>
+                            <p class="text-2xl text-slate-200 leading-relaxed italic mb-8">
+                                "Manual aggregation is the enemy of scale. Our roadmap is built to reclaim <span class="text-yellow-500 font-bold">2 weeks of productivity</span> every month for your Finance and Ops teams."
+                            </p>
+                            <p class="text-xs text-slate-500 font-bold uppercase tracking-widest">Ref: Sabio 'What We Heard' Session</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SALES EXCELLENCE SECTION -->
+            <section id="s-sales" class="fade-in hidden space-y-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <div class="glass p-12 rounded-[48px] space-y-10 shadow-2xl">
+                        <h3 class="text-4xl font-bold text-white tracking-tight">Sales Excellence 🚀</h3>
+                        <p class="text-lg text-slate-400 leading-relaxed italic">"Kelly Gallagher's 'Sabio Research Agent' solves the manual tax preventing junior reps from hitting their 60 meetings target."</p>
+                        
+                        <div class="grid grid-cols-2 gap-6">
+                            <div class="p-10 bg-white/5 border border-white/10 rounded-[32px] text-center shadow-xl">
+                                <h4 class="text-sm font-bold text-yellow-500 mb-4 uppercase tracking-widest">Manual Prep</h4>
+                                <p class="text-5xl font-black">45 Min</p>
+                                <p class="text-xs text-slate-500 mt-4 uppercase font-bold">Per Account Research</p>
+                            </div>
+                            <div class="p-10 bg-yellow-500/10 border border-yellow-500/30 rounded-[32px] text-center shadow-2xl">
+                                <h4 class="text-sm font-bold text-yellow-500 mb-4 uppercase tracking-widest">AI Synthesis</h4>
+                                <p class="text-5xl font-black">2 Min</p>
+                                <p class="text-xs text-yellow-400 mt-4 uppercase font-bold">95% Strategy Uplift</p>
+                            </div>
+                        </div>
+
+                        <button onclick="sim.run('Automated RFP Strategy & Brand Research')" class="w-full bg-white text-black py-6 rounded-3xl font-black text-sm uppercase tracking-widest hover:bg-yellow-500 transition-all shadow-2xl scale-105">
+                            LAUNCH AGENTFORCE DEMO ✨
+                        </button>
+                    </div>
+
+                    <div class="glass rounded-[48px] flex flex-col p-12 min-h-[600px] relative overflow-hidden shadow-2xl">
+                        <div id="sim-status" class="bg-black/50 border border-white/10 p-10 rounded-[40px] mb-10 hidden shadow-inner">
+                            <div class="flex items-center space-x-6 mb-8">
+                                <div class="ai-spinner"></div>
+                                <p class="text-sm font-black uppercase text-yellow-500 tracking-[0.2em]">Agent Accessing App Science Records...</p>
+                            </div>
+                            <div id="sim-log" class="text-sm text-slate-400 space-y-4 font-mono leading-relaxed opacity-80"></div>
+                        </div>
+                        <div id="sim-result" class="hidden fade-in bg-yellow-500/5 border border-yellow-500/20 p-12 rounded-[48px] flex-1 flex flex-col justify-center text-center shadow-2xl">
+                            <div class="text-8xl mb-10">🚀</div>
+                            <h4 class="text-3xl font-bold text-white mb-6 tracking-tighter uppercase">High-Propensity Target Synced</h4>
+                            <p id="sim-output-text" class="text-xl text-slate-300 leading-relaxed italic"></p>
+                        </div>
+                        <div id="sim-placeholder" class="flex-1 flex flex-col items-center justify-center opacity-10">
+                            <div class="text-[200px] mb-10">🤖</div>
+                            <p class="text-2xl font-black uppercase tracking-[0.4em]">Sales Excellence Engine</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DATA INSIGHTS SECTION (LEAKAGE LAB) -->
+            <section id="s-data" class="fade-in hidden space-y-12">
+                <div class="glass p-16 rounded-[48px] shadow-2xl">
+                    <div class="flex flex-col lg:flex-row justify-between items-start mb-16 gap-12">
+                        <div class="max-w-4xl">
+                            <h3 class="text-5xl font-bold text-white mb-6 tracking-tight">Data Insights Lab 🧠</h3>
+                            <p class="text-xl text-slate-400 leading-relaxed italic">"Joe Benson's blueprint moves campaign pacing from manual Excel aggregation into real-time Salesforce alerts."</p>
+                        </div>
+                        <div class="metric-card bg-red-950/20 border-red-500/30 p-10 min-w-[320px] text-center shadow-2xl">
+                            <p class="text-xs font-black text-red-400 uppercase tracking-widest mb-2">Cost of Delay (Monthly)</p>
+                            <div class="text-5xl font-black text-red-500" id="leak-value">$42,500</div>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                        <div class="chart-container h-[450px]">
+                            <canvas id="chart-leakage"></canvas>
+                        </div>
+                        <div class="space-y-12">
+                            <div class="space-y-6">
+                                <label class="text-xs font-black text-slate-500 uppercase tracking-[0.3em] block">Model the Phase 2 Migration Gap (Months)</label>
+                                <input type="range" min="1" max="12" value="6" class="w-full h-3 rounded-xl appearance-none cursor-pointer shadow-inner" id="delay-slider" oninput="calc.update()">
+                                <div class="flex justify-between text-sm font-black text-slate-500 uppercase tracking-widest"><span id="delay-label">6 MONTHS OF DELAY</span><span>12 MONTHS</span></div>
+                            </div>
+                            <div class="p-10 bg-yellow-500/5 border border-yellow-500/20 rounded-[40px] shadow-xl">
+                                <h5 class="text-sm font-black text-yellow-500 mb-4 uppercase tracking-widest">Architect POV:</h5>
+                                <p class="text-lg text-slate-300 leading-relaxed italic">"We utilize Data Cloud as the high-speed bridge for your Databricks raw bid-stream data, surfacing campaign health before the margin leaks."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FINANCE & RISK SECTION -->
+            <section id="s-finance" class="fade-in hidden space-y-12">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div class="glass p-16 rounded-[48px] space-y-10 shadow-2xl">
+                        <h3 class="text-4xl font-bold text-white tracking-tight">Finance Ops: Sam Wang ⚖️</h3>
+                        <p class="text-lg text-slate-400 leading-relaxed">Transitioning from manual commission risk to **Revenue Cloud automation**.</p>
+                        <div class="p-10 bg-red-900/10 border border-red-500/20 rounded-[32px] shadow-xl">
+                            <h4 class="text-sm font-black text-red-400 uppercase mb-4 tracking-widest">Risk Mitigation:</h4>
+                            <ul class="space-y-4 text-slate-200 text-sm">
+                                <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-3"></span> Automate Word-doc IO Reconciliation</li>
+                                <li class="flex items-center"><span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-3"></span> Error-Free Spiff Payroll Integration</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="glass p-16 rounded-[48px] space-y-10 shadow-2xl">
+                        <h3 class="text-4xl font-bold text-white tracking-tight">IT Trust: Amin Barolia 🛡️</h3>
+                        <p class="text-lg text-slate-400 leading-relaxed">Securing the **80M Household Graph** with Salesforce Shield and Backup.</p>
+                        <div class="p-10 bg-green-900/10 border border-green-500/20 rounded-[32px] shadow-xl">
+                            <h4 class="text-sm font-black text-green-400 uppercase mb-4 tracking-widest">Resiliency Lever:</h4>
+                            <p class="text-base text-slate-200 leading-relaxed">Automated backup of Tableau reporting assets built for the EMEA expansion team ensures sub-1hr disaster recovery.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MARKET EXPANSION (PARTNERS) -->
+            <section id="s-expansion" class="fade-in hidden space-y-12">
+                <div class="glass p-20 rounded-[64px] text-center max-w-[1200px] mx-auto shadow-2xl">
+                    <h3 class="text-5xl font-bold mb-8 tracking-tighter italic">Partner Data Sharing Vision 🌐</h3>
+                    <p class="text-xl text-slate-500 mb-16 uppercase font-bold tracking-[0.3em]">Monetizing the App Science Opportunity</p>
+                    
+                    <div class="bg-black/80 border border-white/10 p-16 rounded-[48px] text-left shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 blur-[120px] rounded-full"></div>
+                        <h4 class="text-lg font-black text-yellow-500 uppercase mb-10 tracking-[0.2em]">Customer Portal Concept: Direct Client Access</h4>
+                        <div class="grid grid-cols-2 gap-10">
+                            <div class="metric-card border-blue-500/30 p-12">
+                                <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Verified Reach</p>
+                                <p class="text-4xl font-bold">14.2M Households</p>
+                            </div>
+                            <div class="metric-card border-green-500/30 p-12">
+                                <p class="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Campaign Efficiency</p>
+                                <p class="text-4xl font-bold">98.4% Pacing</p>
+                            </div>
+                        </div>
+                        <div class="mt-12 p-10 bg-white/5 rounded-3xl border border-white/5">
+                            <p class="text-base text-slate-400 leading-relaxed italic">"Turn from a platform into a strategic utility. Embed App Science directly into your client's revenue cycle."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI ADVISOR TERMINAL -->
+            <section id="s-ai" class="fade-in hidden h-[800px] flex flex-col">
+                <div class="flex-1 glass rounded-[64px] overflow-hidden flex flex-col shadow-2xl">
+                    <div class="bg-black/90 p-10 border-b border-white/5 flex justify-between items-center">
+                        <div class="flex items-center space-x-6">
+                            <div class="w-4 h-4 rounded-full bg-yellow-500 animate-ping"></div>
+                            <h3 class="text-lg font-black uppercase tracking-[0.4em] text-yellow-500">Neural Strategy Terminal</h3>
+                        </div>
+                    </div>
+                    <div id="ai-messages" class="flex-1 overflow-y-auto p-16 space-y-12 text-lg">
+                        <div class="ai-message text-slate-400 p-10 border-l-8 border-yellow-500 shadow-xl">
+                            <p><strong>Institutional Memory Active.</strong> Synthesis complete for: 60 Mtgs target, Word-doc IO automation, Databricks Ph2 acceleration, and Partner Data Cloud monetization. How can I help you refine the strategic pitch for the Sabio C-suite?</p>
+                        </div>
+                    </div>
+                    <div class="p-16 border-t border-white/5 bg-black/60 flex space-x-8">
+                        <input type="text" id="ai-input" placeholder="Ask about the 'What We Heard' bridge to Revenue Cloud..." class="flex-1 bg-transparent border-b-2 border-white/10 focus:border-yellow-500 outline-none px-4 py-6 text-xl tracking-wide placeholder:opacity-30">
+                        <button onclick="ai.sendMessage()" class="w-24 h-24 bg-white text-black rounded-full flex items-center justify-center hover:bg-yellow-500 transition-all shadow-2xl group">
+                            <span class="text-4xl group-hover:scale-125 transition-all">✨</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Global Logic -->
+    <script>
+        const apiKey = ""; 
+        const TEXT_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+        
+        const MASTER_CONTEXT = {
+            earnings: "Q3 Revenue $9.3M, London +240%, 85% Retention.",
+            kickoff: "Simon (Databricks Phase 1), Ben (60 meetings goal), Sam (Word IO pain), Amin (Resiliency).",
+            mission: "Operational leverage through Salesforce automation."
+        };
+
+        const nav = {
+            to(id) {
+                document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+                document.querySelectorAll('nav button').forEach(b => b.classList.remove('nav-active'));
+                document.getElementById('s-' + id).classList.remove('hidden');
+                document.getElementById('n-' + id).classList.add('nav-active');
+                
+                const titles = {
+                    windshield: ["The Windshield", "Mapping Aziz's Profitability Mandate"],
+                    sales: ["Sales Excellence", "Solving the 60 Mtgs/Qtr Productivity Gap"],
+                    data: ["Data Insights", "Joe Benson: Scaling the Campaign Pacing Hub"],
+                    finance: ["Finance & Risk", "Sam Wang & Amin Barolia: The Trust Engine"],
+                    expansion: ["Market Expansion", "Monetizing the App Science Opportunity"],
+                    ai: ["Strategy Terminal", "Multi-Persona Strategic Synthesis"]
+                };
+                document.getElementById('view-title').innerText = titles[id][0];
+                document.getElementById('view-subtitle').innerText = titles[id][1];
+                if(id === 'windshield') initAlignmentChart();
+                if(id === 'data') initLeakageChart();
+            }
+        };
+
+        const calc = {
+            update() {
+                const val = document.getElementById('delay-slider').value;
+                document.getElementById('delay-label').innerText = val + " MONTHS OF DELAY";
+                const total = val * 42500;
+                document.getElementById('leak-value').innerText = "$" + total.toLocaleString();
+                updateLeakageChart(val);
+            }
+        };
+
+        const sim = {
+            run(target) {
+                const status = document.getElementById('sim-status');
+                const log = document.getElementById('sim-log');
+                const result = document.getElementById('sim-result');
+                const placeholder = document.getElementById('sim-placeholder');
+                const outText = document.getElementById('sim-output-text');
+
+                placeholder.classList.add('hidden');
+                result.classList.add('hidden');
+                status.classList.remove('hidden');
+                log.innerHTML = "";
+
+                const steps = [
+                    "Querying App Science Household Analytics (80M Records)...",
+                    "Mapping manual Word-doc IO logic to Salesforce Revenue Cloud...",
+                    "Linking Line Items to Databricks Campaign Pacing Hooks...",
+                    "Generating real-time Rev-Rec trigger for Sam Wang...",
+                    "Simulation Complete."
+                ];
+
+                steps.forEach((s, i) => {
+                    setTimeout(() => {
+                        const d = document.createElement('div');
+                        d.innerText = "> " + s;
+                        log.appendChild(d);
+                        if(i === steps.length - 1) {
+                            setTimeout(() => {
+                                status.classList.add('hidden');
+                                result.classList.remove('hidden');
+                                outText.innerText = "Agent has automated the IO process. deal cycle reduced by 42%. Junior reps now generate verified contracts in < 3 minutes. Strategic alignment achieved.";
+                            }, 1200);
+                        }
+                    }, i * 1000);
+                });
+            }
+        };
+
+        const ai = {
+            async sendMessage() {
+                const input = document.getElementById('ai-input');
+                const val = input.value; if(!val) return; input.value = "";
+                const box = document.getElementById('ai-messages');
+                
+                box.innerHTML += `<div class="text-right p-8 text-sm font-black uppercase text-slate-500 tracking-widest">Query: ${val}</div>`;
+                
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
+                const sys = `Expert Strategic Lead for Sabio. Context: FY26 Kickoff, Q3 Earnings, and Slide Data. Role: Advise your team (Kelly Gallagher, Joe Benson) on how to win the meeting. Respond in executive prose.`;
+                
+                try {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        body: JSON.stringify({ contents: [{ parts: [{ text: val }] }], systemInstruction: { parts: [{ text: sys }] } })
+                    });
+                    const data = await res.json();
+                    const aiDiv = document.createElement('div');
+                    aiDiv.className = "ai-message fade-in shadow-2xl text-white";
+                    aiDiv.innerHTML = data.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
+                    box.appendChild(aiDiv);
+                } catch(e) { console.error(e); }
+                box.scrollTop = box.scrollHeight;
+            },
+
+            async generateExecSummary() {
+                const text = `Sabio Strategic Readback. We have hearing the priorities from your leadership team. We are focused on unlocking sixty meetings per quarter for Ben Bring, eliminating the manual aggregation tax for Simon Wong, and automating the Word-doc I.O. process to accelerate revenue recognition for Sam Wang. Strategic alignment complete.`;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${apiKey}`;
+                try {
+                    const res = await fetch(url, { method: 'POST', body: JSON.stringify({ contents: [{ parts: [{ text: `Strategic Voice: ${text}` }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } } }) });
+                    const data = await res.json();
+                    const audio = new Audio(URL.createObjectURL(this.pcmToWav(data.candidates[0].content.parts[0].inlineData.data, 24000)));
+                    audio.play();
+                } catch (e) { console.error("TTS Failed"); }
+            },
+
+            pcmToWav(base64, rate) {
+                const bin = atob(base64), len = bin.length, bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+                const buf = new ArrayBuffer(44 + len), view = new DataView(buf);
+                const write = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+                write(0, 'RIFF'); view.setUint32(4, 36 + len, true); write(8, 'WAVE'); write(12, 'fmt ');
+                view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+                view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+                write(36, 'data'); view.setUint32(40, len, true);
+                for (let i = 0; i < len; i++) view.setUint8(44 + i, bytes[i]);
+                return new Blob([buf], { type: 'audio/wav' });
+            }
+        };
+
+        // Charts
+        let alignmentChart, leakageChart;
+        function initAlignmentChart() {
+            if (alignmentChart) return;
+            alignmentChart = new Chart(document.getElementById('chart-alignment').getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: ['Sales Excellence', 'Data Centralization', 'Financial Risk', 'Market Expansion', 'Partner Growth'],
+                    datasets: [{
+                        label: 'FY26 Pursuit Intensity',
+                        data: [9.5, 10, 8.5, 8, 7],
+                        backgroundColor: 'rgba(250, 204, 21, 0.25)',
+                        borderColor: '#FACC15',
+                        borderWidth: 4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#FACC15'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { 
+                        r: { 
+                            grid: { color: 'rgba(255,255,255,0.08)', lineWidth: 2 }, 
+                            angleLines: { color: 'rgba(255,255,255,0.15)' }, 
+                            pointLabels: { color: '#94a3b8', font: { size: 14, weight: 'bold' } }, 
+                            ticks: { display: false } 
+                        } 
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function initLeakageChart() {
+            if (leakageChart) return;
+            leakageChart = new Chart(document.getElementById('chart-leakage').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'],
+                    datasets: [{ label: 'Revenue Leakage ($)', data: [42500, 85000, 127500, 170000, 212500, 255000], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.15)', fill: true, tension: 0.4, borderWidth: 6 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } }, x: { grid: { display: false }, ticks: { color: '#64748b' } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function updateLeakageChart(months) {
+            const labels = Array.from({length: months}, (_, i) => "Month " + (i + 1));
+            const data = Array.from({length: months}, (_, i) => (i + 1) * 42500);
+            leakageChart.data.labels = labels; leakageChart.data.datasets[0].data = data; leakageChart.update();
+        }
+
+        window.onload = () => { initAlignmentChart(); document.getElementById('ai-input').onkeypress = (e) => { if(e.key === 'Enter') ai.sendMessage(); } };
+    </script>
+</body>
+</html>
